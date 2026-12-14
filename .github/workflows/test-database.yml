@@ -1,0 +1,20 @@
+name: Test inventory database
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: demo-only
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+        steps:
+        - uses: actions/checkout@v5
+        - name: Import and inspect inventory
+          run: docker exec -i "${{job.services.postgres.id }}" psql -U postgres -v ON_ERROR_STOP=1 , inventory.sql
+        
